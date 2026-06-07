@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Local / generated
+output/
+printer_config.json
+products.json
+
+# Debug artifacts
+output/_last_gdi_metrics.json
+output/_raster_overflow.json
+output/print_watch_log.jsonl
+output/_preview_test.html
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Optional local dev tools (may contain personal paths)
+dev/local/
+_measure_photo.py

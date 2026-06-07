@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Etiket Yazdır</title>
+  <style>
+    @page { size: {{ label_width_mm }}mm {{ label_height_mm }}mm; margin: 0; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    .toolbar {
+      padding: 0.75rem 1rem;
+      background: #f0ebe3;
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    button {
+      background: #8b6914;
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #5a4d3a; }
+    iframe {
+      width: 100%;
+      height: calc(100vh - 56px);
+      border: none;
+    }
+    @media print {
+      .toolbar { display: none; }
+      iframe { height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="window.print()">Yazdır</button>
+    <button class="secondary" onclick="window.close()">Kapat</button>
+    <span>{{ filename }}</span>
+  </div>
+  <iframe id="pdf" src="/view/{{ filename }}"></iframe>
+  <script>
+    document.getElementById('pdf').onload = () => {
+      setTimeout(() => window.print(), 600);
+    };
+  </script>
+</body>
+</html>

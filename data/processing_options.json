@@ -1,0 +1,51 @@
+[
+  {
+    "id": "none",
+    "label_tr": "—",
+    "label_en": "—",
+    "prefix": "",
+    "_comment": "No processing prefix — stone name only"
+  },
+  {
+    "id": "gumus_puskullu",
+    "label_tr": "Gümüş Püsküllü",
+    "label_en": "Silver tassel",
+    "prefix": "Gümüş Püsküllü",
+    "_comment": "Silver tassel variant"
+  },
+  {
+    "id": "gumuslu",
+    "label_tr": "Gümüşlü",
+    "label_en": "Silver-mounted",
+    "prefix": "Gümüşlü",
+    "_comment": "Silver-mounted"
+  },
+  {
+    "id": "fasetli",
+    "label_tr": "Fasetli",
+    "label_en": "Faceted",
+    "prefix": "Fasetli",
+    "_comment": "Faceted cut"
+  },
+  {
+    "id": "mat",
+    "label_tr": "Mat",
+    "label_en": "Matte",
+    "prefix": "Mat",
+    "_comment": "Matte finish"
+  },
+  {
+    "id": "buyuk",
+    "label_tr": "Büyük",
+    "label_en": "Large",
+    "prefix": "Büyük",
+    "_comment": "Large size"
+  },
+  {
+    "id": "islemeli",
+    "label_tr": "İşlemeli",
+    "label_en": "Decorated",
+    "prefix": "İşlemeli",
+    "_comment": "Decorated / engraved"
+  }
+]

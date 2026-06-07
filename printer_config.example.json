@@ -1,0 +1,22 @@
+{
+  "printer_name": "Your thermal printer name",
+  "send_mode": "driver",
+  "stock_name": "LabelStock",
+  "form_name": "Jeweler Label",
+  "dpi": 203,
+  "label_width_mm": 44.0,
+  "label_height_mm": 10.0,
+  "currency_symbol": "TL",
+  "currency_position": "suffix",
+  "tear_offset_mm": 25.9,
+  "tear_offset_f": 259,
+  "media": "gap",
+  "network": {
+    "enabled": false,
+    "host": "192.168.1.100",
+    "port": 9100
+  },
+  "gdi_draw_mode": "imageable",
+  "gdi_inset_ratio": 0.02,
+  "gdi_center_on_page": false
+}

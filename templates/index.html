@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ t('app_title') }}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f0ebe3;
+      color: #2c2416;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.25rem; }
+    .lang-switch { display: flex; gap: 0.35rem; font-size: 0.85rem; }
+    .lang-switch a { color: #8b6914; text-decoration: none; font-weight: 600; padding: 0.25rem 0.5rem; border-radius: 4px; }
+    .lang-switch a.active { background: #8b6914; color: #fff; }
+    .lang-switch a:hover { text-decoration: underline; }
+    h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+    .subtitle { color: #6b5d4a; margin-bottom: 2rem; font-size: 0.95rem; }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .card h2 { font-size: 1.1rem; margin-bottom: 1rem; color: #4a3f2f; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; color: #5a4d3a; }
+
+    /* Giriş alanları etiket gibi: sol isim, sağ fiyat */
+    .label-inputs {
+      display: flex;
+      align-items: stretch;
+      border: 2px solid #d4c9b8;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+      background: #faf7f2;
+    }
+    .label-inputs .zone-left {
+      flex: 0 0 63.5%;
+      border-right: 1px dashed rgba(139,105,20,0.3);
+      padding: 0.5rem;
+    }
+    .label-inputs .zone-right {
+      flex: 1;
+      padding: 0.5rem;
+      display: flex;
+      align-items: center;
+    }
+    .label-inputs input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.5rem;
+      outline: none;
+    }
+    .label-inputs input:focus { background: rgba(139,105,20,0.06); border-radius: 4px; }
+    .zone-hint { font-size: 0.7rem; color: #9a8b78; margin-bottom: 0.25rem; }
+    .name-hint { font-size: 0.78rem; margin: -0.5rem 0 0.75rem; min-height: 1.1rem; }
+    .name-hint.ok { color: #2d6a4f; }
+    .name-hint.partial { color: #9a8b78; }
+    .name-hint.bad { color: #b42318; }
+    .name-hint .suggest { color: #6b5d4a; }
+    .label-inputs.name-valid { border-color: #52b788; }
+    .label-inputs.name-invalid { border-color: #e76f51; }
+    .label-inputs.name-partial { border-color: #d4a574; }
+
+    .compose-form {
+      display: flex;
+      align-items: stretch;
+      border: 2px solid #d4c9b8;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+      background: #faf7f2;
+    }
+    .compose-form .compose-left {
+      flex: 1;
+      padding: 0.75rem;
+      border-right: 1px dashed rgba(139,105,20,0.3);
+    }
+    .compose-form .zone-right {
+      flex: 0 0 28%;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .compose-form .zone-right input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.5rem;
+      outline: none;
+    }
+    .processing-radios {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+    .processing-radios label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #4a3f2f;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    #stone {
+      flex: 1;
+      min-width: 0;
+      padding: 0.45rem 0.5rem;
+      border: 1px solid #d4c9b8;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: #fff;
+    }
+    .stone-row { display: flex; gap: 0.35rem; align-items: center; }
+    .icon-btn {
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 0.75rem; align-items: end; }
+    @media (max-width: 720px) {
+      .settings-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .settings-grid input[type=number] {
+      width: 100%; padding: 0.5rem; border: 1px solid #d4c9b8; border-radius: 6px; font-size: 1rem;
+    }
+    .composed-name {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: #5a4d3a;
+      font-weight: 600;
+    }
+    .composed-name span { color: #9a8b78; font-weight: 500; }
+
+    .print-options {
+      display: flex;
+      align-items: flex-end;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+      padding: 0.75rem 1rem;
+      background: #faf7f2;
+      border-radius: 8px;
+      border: 1px solid #e8dfd0;
+    }
+    .print-options .field { flex: 0 0 auto; min-width: 120px; }
+    .print-options input[type=number] {
+      width: 100%;
+      padding: 0.5rem;
+      border: 1px solid #d4c9b8;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    button {
+      background: #8b6914;
+      color: #fff;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #6d5210; }
+    button.secondary { background: #5a4d3a; }
+    .preview {
+      background: #fff;
+      border: 2px dashed #d4c9b8;
+      border-radius: 8px;
+      padding: 1.5rem;
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    /* Etiket önizleme — PDF ile aynı oran 124.5:31.5 */
+    .label-preview {
+      display: inline-grid;
+      grid-template-columns: 63.5% 1fr;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #bbb;
+      width: 440px;
+      height: 100px;
+      position: relative;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-weight: bold;
+      color: #000;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+      overflow: hidden;
+    }
+    .label-preview .zone-divider {
+      position: absolute;
+      left: 63.5%;
+      top: 0; bottom: 0;
+      width: 1px;
+      background: rgba(139,105,20,0.2);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Sol / sağ hücreler — grid ile flex-shrink sorunu yok */
+    .label-preview .pv-left {
+      grid-column: 1;
+      min-width: 0;
+      padding: 0 4%;
+      font-size: 21px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #000;
+      z-index: 1;
+    }
+    .label-preview .pv-left-stack {
+      grid-column: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 0 4%;
+      margin-left: 0;
+      z-index: 1;
+    }
+    .label-preview .pv-left-line {
+      font-size: 20px;
+      line-height: 1.05;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      color: #000;
+    }
+    .label-preview .pv-price {
+      grid-column: 2;
+      min-width: 0;
+      align-self: center;
+      text-align: center;
+      padding: 0 4%;
+      font-size: 24px;
+      white-space: nowrap;
+      color: #000;
+      z-index: 1;
+    }
+    .label-preview.mode-3line .pv-price {
+      font-size: 22px;
+    }
+
+    .mode-badge {
+      display: inline-block;
+      margin-top: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #f5f0e8;
+      color: #6b5d4a;
+    }
+    .scale-note { font-size: 0.75rem; color: #999; margin-top: 0.5rem; }
+    .specs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .spec {
+      background: #faf7f2;
+      padding: 0.75rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .spec .val { font-size: 1.2rem; font-weight: 700; color: #8b6914; }
+    .spec .lbl { font-size: 0.75rem; color: #6b5d4a; }
+    .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+    #result { margin-top: 1rem; padding: 0.75rem; border-radius: 8px; display: none; }
+    #result.success { display: block; background: #e8f4e8; color: #2d6a2d; }
+    #result.warning { display: block; background: #fff3e0; color: #8b5a14; }
+    #result.error { display: block; background: #fde8e8; color: #8b1414; }
+    .printer-card select, .printer-card input[type=text], .printer-card input[type=number] {
+      width: 100%; padding: 0.5rem; border: 1px solid #d4c9b8; border-radius: 6px; margin-bottom: 0.5rem;
+    }
+    .printer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .printer-status { font-size: 0.85rem; color: #6b5d4a; margin-top: 0.5rem; }
+    .printer-warn { background: #fde8e8; color: #8b1414; padding: 0.6rem 0.75rem; border-radius: 8px; font-size: 0.82rem; margin-top: 0.75rem; }
+    .printer-ok { background: #e8f4e8; color: #2d6a2d; padding: 0.6rem 0.75rem; border-radius: 8px; font-size: 0.82rem; margin-top: 0.75rem; }
+    #printer-diag { font-size: 0.8rem; color: #6b5d4a; margin-top: 0.5rem; white-space: pre-wrap; }
+    .btn-argox { background: #2d5a3d; }
+    .btn-argox:hover { background: #1e3d29; }
+    .server-warn {
+      background: #fde8e8;
+      color: #8b1414;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      margin-bottom: 0.75rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-row">
+      <div>
+        <h1>{{ t('app_title') }}</h1>
+        <p class="subtitle">{{ t('app_subtitle') }}</p>
+      </div>
+      <div class="lang-switch">
+        <a href="/set-locale/tr" class="{% if locale == 'tr' %}active{% endif %}">{{ t('lang_tr') }}</a>
+        <a href="/set-locale/en" class="{% if locale == 'en' %}active{% endif %}">{{ t('lang_en') }}</a>
+      </div>
+    </div>
+
+    <div class="specs">
+      <div class="spec"><div class="val" id="spec-w">{{ page_w_mm }} mm</div><div class="lbl">{{ t('width') }}</div></div>
+      <div class="spec"><div class="val" id="spec-h">{{ page_h_mm }} mm</div><div class="lbl">{{ t('height') }}</div></div>
+    </div>
+
+    <div class="card" style="margin-top:1rem">
+      <h2>{{ t('settings_title') }}</h2>
+      <div class="settings-grid">
+        <div>
+          <label for="label_width_mm">{{ t('settings_width_mm') }}</label>
+          <input type="number" id="label_width_mm" value="{{ label_width_mm }}" min="20" max="80" step="0.1">
+        </div>
+        <div>
+          <label for="label_height_mm">{{ t('settings_height_mm') }}</label>
+          <input type="number" id="label_height_mm" value="{{ label_height_mm }}" min="5" max="30" step="0.1">
+        </div>
+        <div>
+          <label for="currency_symbol">{{ t('settings_currency') }}</label>
+          <input type="text" id="currency_symbol" value="{{ currency_symbol }}" maxlength="8" placeholder="TL">
+        </div>
+        <div>
+          <label for="currency_position">{{ t('settings_currency_position') }}</label>
+          <select id="currency_position">
+            <option value="suffix" {% if currency_position == 'suffix' %}selected{% endif %}>{{ t('currency_position_suffix') }}</option>
+            <option value="prefix" {% if currency_position == 'prefix' %}selected{% endif %}>{{ t('currency_position_prefix') }}</option>
+          </select>
+        </div>
+        <div style="grid-column: 1 / -1">
+          <label for="currency_preset">{{ t('settings_currency_preset') }}</label>
+          <select id="currency_preset" onchange="applyCurrencyPreset()">
+            <option value="">—</option>
+            {% for p in currency_presets %}
+            <option value="{{ p.id }}" data-symbol="{{ p.symbol }}" data-position="{{ p.position }}">{{ p.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="button" onclick="saveLabelSettings()">{{ t('settings_save') }}</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem">
+      <h2>{{ t('label_info') }}</h2>
+      <div id="server-warn" class="server-warn"></div>
+
+      <div class="compose-form name-valid" id="label-inputs">
+        <div class="compose-left">
+          <div class="zone-hint">{{ t('processing') }}</div>
+          <div class="processing-radios">
+            {% for opt in processing_options %}
+            <label>
+              <input type="radio" name="processing" value="{{ opt.id }}" {% if opt.id == 'none' %}checked{% endif %}>
+              {{ opt.label }}
+            </label>
+            {% endfor %}
+          </div>
+          <div class="zone-hint">{{ t('stone_name') }}</div>
+          <div class="stone-row">
+            <select id="stone">
+              <option value="">{{ t('stone_select') }}</option>
+              {% for s in stone_names %}
+              <option value="{{ s }}" {% if s == 'Firuze' %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+            <button type="button" class="icon-btn secondary" onclick="addStone()" title="{{ t('stone_add') }}">+</button>
+            <button type="button" class="icon-btn secondary" onclick="removeStone()" title="{{ t('stone_remove') }}">−</button>
+          </div>
+          <div class="composed-name"><span>{{ t('label_preview_name') }}</span> <span id="composed-display">Firuze</span></div>
+          <input type="hidden" id="name" value="Firuze">
+        </div>
+        <div class="zone-right">
+          <div class="zone-hint">{{ t('price_right') }}</div>
+          <input type="number" id="price" placeholder="2200" value="2200">
+        </div>
+      </div>
+      <div class="name-hint ok" id="name-hint"></div>
+
+      <div class="preview">
+        <div class="label-preview mode-2line" id="preview">
+          <div class="zone-divider"></div>
+          <div class="pv-left">Firuze Tesbih</div>
+          <div class="pv-price">2200 TL</div>
+        </div>
+        <div class="mode-badge" id="mode-badge">{{ t('mode_2line') }}</div>
+        <p class="scale-note" id="scale-note">{{ t('real_size_note', w=page_w_mm, h=page_h_mm) }}</p>
+      </div>
+
+      <div class="print-options">
+        <div class="field">
+          <label for="copies">{{ t('copies') }}</label>
+          <input type="number" id="copies" value="1" min="1" max="999" title="{{ t('copies_title') }}">
+        </div>
+        <p class="scale-note" style="margin:0;flex:1;align-self:center">
+          {{ t('copies_hint') }}
+        </p>
+      </div>
+
+      <div class="actions">
+        <button onclick="generatePdf(false)">{{ t('btn_pdf') }}</button>
+        <button onclick="generatePdf(true)">{{ t('btn_print_browser') }}</button>
+        <button class="btn-argox" onclick="printArgox()">{{ t('btn_print_argox') }}</button>
+      </div>
+      <div id="result"></div>
+    </div>
+
+    <div class="card printer-card">
+      <h2>{{ t('printer_title', platform=platform_label) }}</h2>
+      <p class="printer-status">
+        {{ t('printer_spec', dpi=printer_cfg.dpi|default(203), dots_w=label_dots_w, dots_h=label_dots_h, name=printer_cfg.printer_name, w=printer_cfg.label_width_mm, h=printer_cfg.label_height_mm) }}
+        {% if printer_cfg.stock_name %} · {{ printer_cfg.stock_name }}{% endif %}
+      </p>
+      <div class="printer-grid">
+        <div>
+          <label>{{ t('printer_select') }}</label>
+          <select id="printer_name">
+            {% if not printers %}
+            <option value="{{ printer_cfg.printer_name }}">{{ printer_cfg.printer_name }}</option>
+            {% endif %}
+            {% for p in printers %}
+            <option value="{{ p }}" {% if p == printer_cfg.printer_name %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label>{{ t('send_mode') }}</label>
+          <select id="send_mode">
+            {% if is_windows %}
+            <option value="driver" {% if printer_cfg.send_mode in ('driver', 'auto') %}selected{% endif %}>{{ t('mode_driver') }}</option>
+            <option value="raw_ppla" {% if printer_cfg.send_mode == 'raw_ppla' %}selected{% endif %}>{{ t('mode_raw_ppla') }}</option>
+            {% else %}
+            <option value="raw_ppla" {% if printer_cfg.send_mode in ('auto', 'raw_ppla') %}selected{% endif %}>{{ t('mode_cups_raw') }}</option>
+            <option value="cups_raster" {% if printer_cfg.send_mode == 'cups_raster' %}selected{% endif %}>{{ t('mode_cups_png') }}</option>
+            <option value="usb_direct" {% if printer_cfg.send_mode == 'usb_direct' %}selected{% endif %}>{{ t('mode_usb') }}</option>
+            {% endif %}
+          </select>
+        </div>
+        <div>
+          <label>{{ t('network_ip') }}</label>
+          <input type="text" id="network_host" placeholder="192.168.1.100" value="{{ printer_cfg.network.host }}">
+        </div>
+        <div>
+          <label>{{ t('network_port') }}</label>
+          <input type="number" id="network_port" value="{{ printer_cfg.network.port }}" placeholder="9100">
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:0.5rem;margin-top:0.5rem;font-size:0.85rem;">
+        <input type="checkbox" id="network_enabled" {% if printer_cfg.network.enabled %}checked{% endif %}>
+        {{ t('network_enabled') }}
+      </label>
+      <div id="printer-profile" class="scale-note" style="margin-top:0.5rem"></div>
+      <div id="printer-alert"></div>
+      <pre id="printer-diag"></pre>
+      <div id="watch-log" class="scale-note" style="display:none;white-space:pre-wrap;margin-top:0.5rem"></div>
+      <div class="actions" style="margin-top:0.75rem">
+        <button class="secondary" onclick="savePrinterConfig()">{{ t('btn_save_printer') }}</button>
+        {% if is_windows %}
+        <button class="secondary" onclick="syncPrinterProfile()">{{ t('btn_sync_profile') }}</button>
+        <button class="secondary" onclick="startPrintWatch()">{{ t('btn_watch') }}</button>
+        {% endif %}
+        <button class="secondary" onclick="refreshPrinterDiag()">{{ t('btn_diag') }}</button>
+        <button class="secondary" onclick="printTest()">{{ t('btn_test') }}</button>
+        <button class="secondary" onclick="debugGdi()">{{ t('btn_debug') }}</button>
+        <a class="secondary" href="/output/debug_layout_grid.html" target="_blank" style="text-decoration:none;display:inline-block;padding:0.5rem 0.75rem;border-radius:6px;border:1px solid #ccc;background:#fff;color:#333;font-size:0.9rem;">{{ t('btn_layout_debug') }}</a>
+      </div>
+      <p class="scale-note">
+        {% if is_windows %}
+        {{ t('printer_hint_win') }}
+        {% elif is_macos %}
+        {{ t('printer_hint_mac') }}
+        {% else %}
+        {{ t('printer_hint_linux') }}
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {{ translations_js | tojson }};
+    const appName = {{ app_name | tojson }};
+    function tr(key, vars = {}) {
+      let s = i18n[key] || key;
+      for (const [k, v] of Object.entries(vars)) {
+        s = s.replace(`{${k}}`, v);
+      }
+      return s;
+    }
+    const processingOptions = {{ processing_options | tojson }};
+    let stoneList = {{ stone_names | tojson }};
+    let labelWmm = {{ label_width_mm }};
+    let labelHmm = {{ label_height_mm }};
+    let currencySymbol = {{ currency_symbol | tojson }};
+    let currencyPosition = {{ currency_position | tojson }};
+    let lastPreviewValidation = null;
+    let debounce;
+    let previewSeq = 0;
+    let previewAbort = null;
+
+    function foldName(s) {
+      return s.toLocaleLowerCase('tr');
+    }
+
+    function getProcessingId() {
+      return document.querySelector('input[name="processing"]:checked')?.value || 'none';
+    }
+
+    function buildName() {
+      const stone = document.getElementById('stone').value.trim();
+      if (!stone) return '';
+      const opt = processingOptions.find(p => p.id === getProcessingId());
+      const prefix = opt && opt.prefix ? opt.prefix : '';
+      return prefix ? `${prefix} ${stone}` : stone;
+    }
+
+    function stoneInList(stone) {
+      return stoneList.some(s => foldName(s) === foldName(stone));
+    }
+
+    function getComposePayload() {
+      const processing = getProcessingId();
+      const stone = document.getElementById('stone').value.trim();
+      const name = buildName();
+      document.getElementById('name').value = name;
+      document.getElementById('composed-display').textContent = name || '—';
+      return { processing, stone, name };
+    }
+
+    function checkComposeInput() {
+      const stone = document.getElementById('stone').value.trim();
+      const composed = buildName();
+      if (!stone) {
+        return { valid: false, partial: false, canonical: null, suggestions: [], composed: '' };
+      }
+      if (stoneInList(stone)) {
+        return { valid: true, partial: false, canonical: composed, suggestions: [], composed };
+      }
+      if (
+        lastPreviewValidation &&
+        lastPreviewValidation.valid &&
+        foldName(lastPreviewValidation.input) === foldName(composed)
+      ) {
+        return {
+          valid: true,
+          partial: false,
+          canonical: lastPreviewValidation.canonical || composed,
+          suggestions: [],
+          composed,
+        };
+      }
+      const fold = foldName(stone);
+      const partial = stoneList.some(s => {
+        const sf = foldName(s);
+        return sf.startsWith(fold) && sf.length > fold.length;
+      });
+      if (partial) {
+        return { valid: false, partial: true, canonical: null, suggestions: [], composed };
+      }
+      const suggestions = stoneList.filter(s => {
+        const sf = foldName(s);
+        return sf.includes(fold) || (fold.length >= 2 && sf.startsWith(fold.slice(0, 2)));
+      }).slice(0, 5);
+      return { valid: false, partial: false, canonical: null, suggestions, composed };
+    }
+
+    function refreshNameHint() {
+      getComposePayload();
+      const wrap = document.getElementById('label-inputs');
+      const hint = document.getElementById('name-hint');
+      const v = checkComposeInput();
+      wrap.classList.remove('name-valid', 'name-invalid', 'name-partial');
+      hint.classList.remove('ok', 'bad', 'partial');
+      if (v.valid) {
+        wrap.classList.add('name-valid');
+        hint.classList.add('ok');
+        hint.textContent = tr('stone_ok', { name: v.composed });
+        return v;
+      }
+      if (v.partial) {
+        wrap.classList.add('name-partial');
+        hint.classList.add('partial');
+        hint.textContent = tr('stone_partial');
+        return v;
+      }
+      wrap.classList.add('name-invalid');
+      hint.classList.add('bad');
+      hint.innerHTML = v.suggestions.length
+        ? tr('stone_invalid', { suggestions: v.suggestions.join(', ') })
+        : tr('stone_select_hint');
+      return v;
+    }
+
+    function requireValidName() {
+      const v = checkComposeInput();
+      if (v.valid) return v.composed;
+      refreshNameHint();
+      const el = document.getElementById('result');
+      el.className = 'error';
+      el.textContent = v.partial
+        ? tr('stone_select_hint')
+        : (v.suggestions.length
+          ? tr('stone_invalid', { suggestions: v.suggestions.join(', ') })
+          : tr('stone_select_hint'));
+      return null;
+    }
+
+    function onComposeChange() {
+      lastPreviewValidation = null;
+      refreshNameHint();
+      schedulePreview();
+    }
+
+    function updatePreviewBoxSize() {
+      const preview = document.getElementById('preview');
+      const scale = 10;
+      preview.style.width = Math.round(labelWmm * scale) + 'px';
+      preview.style.height = Math.round(labelHmm * scale) + 'px';
+    }
+
+    function refillStoneSelect(selected) {
+      const sel = document.getElementById('stone');
+      const cur = selected !== undefined ? selected : sel.value;
+      sel.innerHTML = `<option value="">${tr('stone_select')}</option>`;
+      for (const s of stoneList) {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        if (s === cur) opt.selected = true;
+        sel.appendChild(opt);
+      }
+    }
+
+    async function addStone() {
+      const name = prompt(tr('stone_add_prompt'));
+      if (!name || !name.trim()) return;
+      const res = await fetch('/api/stones', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim() }),
+      });
+      const data = await res.json();
+      const el = document.getElementById('result');
+      if (data.success) {
+        stoneList = data.stones;
+        refillStoneSelect(data.name);
+        onComposeChange();
+        el.className = 'success';
+        el.style.display = 'block';
+        el.textContent = tr('stone_added', { name: data.name });
+      } else {
+        el.className = 'error';
+        el.style.display = 'block';
+        el.textContent = data.error || tr('stone_err_empty');
+      }
+    }
+
+    async function removeStone() {
+      const sel = document.getElementById('stone');
+      const name = sel.value;
+      if (!name) return;
+      if (!confirm(tr('stone_remove_confirm', { name }))) return;
+      const res = await fetch('/api/stones/' + encodeURIComponent(name), { method: 'DELETE' });
+      const data = await res.json();
+      const el = document.getElementById('result');
+      if (data.success) {
+        stoneList = data.stones;
+        refillStoneSelect('');
+        onComposeChange();
+        el.className = 'success';
+        el.style.display = 'block';
+        el.textContent = tr('stone_removed', { name });
+      } else {
+        el.className = 'error';
+        el.style.display = 'block';
+        el.textContent = data.error || tr('stone_err_not_found');
+      }
+    }
+
+    function formatPricePreview(amount) {
+      const n = String(amount);
+      if (currencyPosition === 'prefix') return `${currencySymbol}${n}`;
+      return `${n} ${currencySymbol}`;
+    }
+
+    function applyCurrencyPreset() {
+      const sel = document.getElementById('currency_preset');
+      const opt = sel.options[sel.selectedIndex];
+      if (!opt || !opt.dataset.symbol) return;
+      document.getElementById('currency_symbol').value = opt.dataset.symbol;
+      document.getElementById('currency_position').value = opt.dataset.position;
+    }
+
+    async function saveLabelSettings() {
+      const w = parseFloat(document.getElementById('label_width_mm').value);
+      const h = parseFloat(document.getElementById('label_height_mm').value);
+      const currency_symbol = document.getElementById('currency_symbol').value.trim();
+      const currency_position = document.getElementById('currency_position').value;
+      const res = await fetch('/api/label-settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ label_width_mm: w, label_height_mm: h, currency_symbol, currency_position }),
+      });
+      const data = await res.json();
+      const el = document.getElementById('result');
+      if (data.success) {
+        labelWmm = data.label_width_mm;
+        labelHmm = data.label_height_mm;
+        currencySymbol = data.currency_symbol;
+        currencyPosition = data.currency_position;
+        document.getElementById('spec-w').textContent = data.page_w_mm + ' mm';
+        document.getElementById('spec-h').textContent = data.page_h_mm + ' mm';
+        document.getElementById('scale-note').textContent = tr('real_size_note', { w: data.page_w_mm, h: data.page_h_mm });
+        updatePreviewBoxSize();
+        schedulePreview();
+        el.className = 'success';
+        el.style.display = 'block';
+        el.textContent = tr('settings_saved');
+      } else {
+        el.className = 'error';
+        el.style.display = 'block';
+        el.textContent = data.error || 'Error';
+      }
+    }
+
+    async function parseApiError(res) {
+      try {
+        const data = await res.json();
+        if (data && data.error) {
+          if (data.suggestions && data.suggestions.length) {
+            return `${data.error} ${tr('err_suggestion_prefix')} ${data.suggestions.join(', ')}`;
+          }
+          return data.error;
+        }
+      } catch (_) { /* HTML hata sayfası */ }
+      return null;
+    }
+
+    async function checkServerHealth() {
+      const el = document.getElementById('server-warn');
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          el.style.display = 'none';
+          el.textContent = '';
+          return true;
+        }
+        const msg = data.error || `HTTP ${res.status}`;
+        el.textContent = tr('err_server', { msg });
+        el.style.display = 'block';
+        return false;
+      } catch (err) {
+        el.textContent = tr('err_offline');
+        el.style.display = 'block';
+        return false;
+      }
+    }
+
+    async function updatePreview() {
+      const payload = getComposePayload();
+      const nameEl = document.getElementById('name');
+      const priceEl = document.getElementById('price');
+      const name = payload.name;
+      const price = priceEl.value;
+      const preview = document.getElementById('preview');
+      const badge = document.getElementById('mode-badge');
+      const seq = ++previewSeq;
+
+      if (previewAbort) {
+        previewAbort.abort();
+      }
+      previewAbort = new AbortController();
+
+      if (!name || !price) {
+        badge.textContent = tr('enter_name_price');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/preview', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...payload, price }),
+          signal: previewAbort.signal,
+        });
+        if (seq !== previewSeq) return;
+        if (nameEl.value !== name || priceEl.value !== price) return;
+
+        if (!res.ok) {
+          const errMsg = await parseApiError(res);
+          badge.textContent = errMsg
+            ? tr('err_preview_api', { msg: errMsg })
+            : tr('err_preview_static', { status: String(res.status) });
+          return;
+        }
+        const plan = await res.json();
+        if (seq !== previewSeq) return;
+        if (nameEl.value !== name || priceEl.value !== price) return;
+
+        if (plan.error) {
+          badge.textContent = plan.error;
+          return;
+        }
+
+        lastPreviewValidation = {
+          valid: plan.name_valid === true,
+          canonical: plan.canonical_name || null,
+          input: name,
+        };
+        refreshNameHint();
+
+        const fontScale = (plan.name_size || 8.8) / 8.8;
+        const linePx = Math.max(14, Math.round(20 * fontScale));
+        const pricePx = Math.max(16, Math.round(24 * fontScale));
+
+        preview.replaceChildren();
+        preview.className = 'label-preview ' + (plan.mode === '2line' ? 'mode-2line' : 'mode-3line');
+
+        const divider = document.createElement('div');
+        divider.className = 'zone-divider';
+        preview.appendChild(divider);
+
+        const priceNode = document.createElement('div');
+        priceNode.className = 'pv-price';
+        priceNode.style.fontSize = pricePx + 'px';
+        priceNode.textContent = plan.price_text;
+
+        const leftLines = plan.left_lines || [plan.left_line];
+
+        if (plan.mode === '2line') {
+          const left = document.createElement('div');
+          left.className = 'pv-left';
+          left.style.fontSize = linePx + 'px';
+          left.textContent = leftLines[0];
+          preview.appendChild(left);
+          preview.appendChild(priceNode);
+          badge.textContent = tr('badge_2line', { pt: String(plan.name_size || 8.8) });
+        } else {
+          const stack = document.createElement('div');
+          stack.className = 'pv-left-stack';
+          for (const text of leftLines) {
+            const row = document.createElement('div');
+            row.className = 'pv-left-line';
+            row.style.fontSize = linePx + 'px';
+            row.textContent = text;
+            stack.appendChild(row);
+          }
+          preview.appendChild(stack);
+          preview.appendChild(priceNode);
+          badge.textContent = tr('badge_3line', { pt: String(plan.name_size || 8.8), lines: String(leftLines.length) });
+        }
+        if (plan.name_valid === false) {
+          const sug = (plan.suggestions || []).slice(0, 3).join(', ');
+          badge.textContent = sug
+            ? tr('err_invalid_stone_suggest', { suggestions: sug })
+            : tr('err_invalid_stone_block', { detail: badge.textContent });
+        }
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        console.error('updatePreview', err);
+        badge.textContent = tr('err_preview_failed');
+      }
+    }
+
+    function schedulePreview() {
+      clearTimeout(debounce);
+      debounce = setTimeout(updatePreview, 220);
+    }
+
+    document.querySelectorAll('input[name="processing"]').forEach(el => {
+      el.addEventListener('change', onComposeChange);
+    });
+    document.getElementById('stone').addEventListener('change', onComposeChange);
+    document.getElementById('price').addEventListener('input', schedulePreview);
+
+    let lastFile = null;
+
+    async function generatePdf(andPrint) {
+      const composed = requireValidName();
+      if (!composed) return;
+      const payload = getComposePayload();
+      const res = await fetch('/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...payload,
+          price: document.getElementById('price').value,
+        }),
+      });
+      const data = await res.json();
+      const el = document.getElementById('result');
+      if (data.success) {
+        lastFile = data.file;
+        el.className = 'success';
+        el.innerHTML = `${data.lines.join(' · ')}<br>` +
+          `<a href="/download/${data.file}">${tr('btn_download')}</a> · ` +
+          `<a href="/view/${data.file}" target="_blank">${tr('btn_view')}</a> · ` +
+          `<a href="#" onclick="printLast(); return false;">${tr('btn_print')}</a>`;
+        if (andPrint) printLast();
+      } else {
+        el.className = 'error';
+        el.textContent = data.error;
+      }
+    }
+
+    function printLast() {
+      if (!lastFile) return;
+      window.open('/print/' + encodeURIComponent(lastFile), '_blank');
+    }
+
+    function showPrintResult(el, data, labelPrefix) {
+      const copies = data.copies ? tr('print_copies', { n: String(data.copies) }) : '';
+      const modeMap = {
+        driver: tr('mode_driver_short'),
+        raw_ppla: tr('mode_raw_short'),
+        cups_raster: tr('mode_cups_short'),
+        usb_direct: tr('mode_usb_short'),
+      };
+      const mode = modeMap[data.mode] || data.mode || '?';
+      const stock = data.stock ? ` · ${data.stock}` : '';
+      const base = `${labelPrefix} · ${mode}${stock}${copies} · ${data.channel} · ${data.bytes} ${tr('print_bytes')}`;
+      if (data.warning) {
+        el.className = 'warning';
+        el.textContent = `${base} — ${data.warning}`;
+      } else if (data.mode === 'driver') {
+        el.className = 'success';
+        el.textContent = `${base} ${tr('print_sent_driver')}`;
+      } else {
+        el.className = 'success';
+        el.textContent = `${base} ${tr('print_sent')}`;
+      }
+    }
+
+    function getCopies() {
+      return Math.max(1, Math.min(999, parseInt(document.getElementById('copies').value || '1', 10) || 1));
+    }
+
+    function fmtMetricOk(ok) {
+      return ok ? ' ✓' : ' ✗';
+    }
+
+    async function debugGdi() {
+      const composed = requireValidName();
+      if (!composed) return;
+      const payload = getComposePayload();
+      const el = document.getElementById('result');
+      el.className = 'success';
+      el.textContent = tr('debug_running');
+      const res = await fetch('/api/debug-gdi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...payload,
+          price: document.getElementById('price').value,
+        }),
+      });
+      const data = await res.json();
+      if (!data.success) {
+        el.className = 'error';
+        el.textContent = data.error || tr('debug_failed');
+        return;
+      }
+      const g = data.gdi || {};
+      const m = data.metrics || {};
+      const zl = m.zones?.left || {};
+      const zp = m.zones?.price || {};
+      const v = m.vertical || {};
+      const rect = g.draw_rect || [];
+      const payloadUrl = data.files?.payload || data.files?.raster || '/output/debug_raster_rgb.png';
+      const overlayUrl = data.files?.overlay || '/output/debug_raster_overlay.png';
+      const loff = zl.offset_pt != null ? `${zl.offset_pt >= 0 ? '+' : ''}${zl.offset_pt}` : '—';
+      const poff = zp.offset_pt != null ? `${zp.offset_pt >= 0 ? '+' : ''}${zp.offset_pt}` : '—';
+      el.className = m.ok ? 'success' : 'error';
+      el.innerHTML =
+        `${tr('debug_done')}<br>` +
+        `${tr('debug_left')}: ${loff} pt${fmtMetricOk(zl.ok)} · ` +
+        `${tr('debug_price')}: ${poff} pt${fmtMetricOk(zp.ok)}<br>` +
+        `${tr('debug_vertical')}: cy=${v.ink_cy_pt ?? '—'} pt (${tr('debug_target')} ${v.page_center_y_pt ?? '—'})${fmtMetricOk(v.ok_top && v.ok_bottom)} · ` +
+        `min_y=${v.min_y_px ?? '—'} max_y=${v.max_y_px ?? '—'}<br>` +
+        (rect.length ? `${tr('debug_gdi')}: (${rect.join(', ')}) px · ${g.draw_mode || '—'}<br>` : '') +
+        `<a href="${payloadUrl.startsWith('/') ? payloadUrl : '/output/debug_raster_rgb.png'}" target="_blank">${tr('debug_link_payload')}</a>` +
+        ` · <a href="${overlayUrl.startsWith('/') ? overlayUrl : '/output/debug_raster_overlay.png'}" target="_blank">${tr('debug_link_overlay')}</a>` +
+        (data.files?.page ? ` · <a href="/output/debug_gdi_page.png" target="_blank">${tr('debug_link_page')}</a>` : '') +
+        ` · <a href="/output/debug_full_report.json" target="_blank">${tr('debug_link_report')}</a>` +
+        ` · <a href="/output/debug_layout_grid.html" target="_blank">${tr('debug_link_all')}</a>`;
+    }
+
+    async function printArgox() {
+      const composed = requireValidName();
+      if (!composed) return;
+      const payload = getComposePayload();
+      const el = document.getElementById('result');
+      el.className = 'success';
+      el.textContent = tr('print_sending');
+      const res = await fetch('/api/print-argox', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...payload,
+          price: document.getElementById('price').value,
+          copies: getCopies(),
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        showPrintResult(el, data, tr('print_sent_label'));
+        refreshPrinterDiag();
+      } else {
+        el.className = 'error';
+        el.textContent = data.error;
+      }
+    }
+
+    async function refreshPrinterDiag() {
+      const res = await fetch('/api/printer/diagnostics');
+      const d = await res.json();
+      const alert = document.getElementById('printer-alert');
+      const diag = document.getElementById('printer-diag');
+      const mode = document.getElementById('send_mode')?.value || '{{ "driver" if is_windows else "raw_ppla" }}';
+      const modeLabels = {
+        driver: tr('diag_send_driver', { app: appName }),
+        raw_ppla: tr('diag_send_raw'),
+        cups_raster: tr('diag_send_cups'),
+        usb_direct: tr('diag_send_usb'),
+      };
+      const sendLabel = modeLabels[mode] || mode;
+      const flags = (d.status_flags || []).join(', ') || tr('status_normal');
+      const jobs = (d.jobs || []).map(j =>
+        `#${j.id} ${j.size}B [${(j.status_flags||[]).join(',')}]`
+      ).join('\n') || tr('diag_queue_empty');
+      diag.textContent =
+        `${tr('diag_port')}: ${d.port || '?'}\n${tr('diag_status')}: ${flags}\n${tr('diag_send')}: ${sendLabel}\n${tr('diag_queue')}:\n${jobs}`;
+      if ((d.warnings || []).length) {
+        alert.className = 'printer-warn';
+        alert.innerHTML = d.warnings.map(w => `⚠ ${w}`).join('<br>');
+      } else {
+        alert.className = 'printer-ok';
+        alert.textContent = tr('diag_status_ok');
+      }
+    }
+
+    async function loadPrinterProfile() {
+      const res = await fetch('/api/printer/profile');
+      const data = await res.json();
+      const el = document.getElementById('printer-profile');
+      const p = data.profile || {};
+      if (p.error) {
+        el.textContent = tr('profile_failed', { error: p.error });
+        return;
+      }
+      const stock = p.display_name || p.stock_name || p.form_name || '—';
+      const w = data.working_print_profile || {};
+      const working = w.datatype
+        ? tr('profile_working', {
+            datatype: w.datatype,
+            orientation: w.orientation,
+            w: String(w.label_width_mm),
+            h: String(w.label_height_mm),
+          })
+        : '';
+      const tearMm = (data.config && data.config.tear_offset_mm)
+        ? data.config.tear_offset_mm
+        : (w.tear_offset_mm || null);
+      const tear = tearMm ? tr('profile_tear', { mm: String(tearMm) }) : '';
+      el.textContent = tr('profile_stock', {
+        stock,
+        w: String(p.label_width_mm || '?'),
+        h: String(p.label_height_mm || '?'),
+        orientation: p.orientation || '?',
+        dpi: String(p.dpi || 203),
+        port: p.port || '?',
+        working,
+        tear,
+      });
+    }
+
+    async function syncPrinterProfile() {
+      const el = document.getElementById('result');
+      el.className = 'success';
+      el.textContent = tr('sync_reading');
+      const res = await fetch('/api/printer/sync-profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ printer_name: document.getElementById('printer_name').value }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        el.className = 'success';
+        el.textContent = tr('sync_saved');
+        loadPrinterProfile();
+        refreshPrinterDiag();
+      } else {
+        el.className = 'error';
+        el.textContent = data.error;
+      }
+    }
+
+    async function printTest() {
+      const el = document.getElementById('result');
+      el.className = 'success';
+      el.textContent = tr('test_sending');
+      const res = await fetch('/api/print-test', { method: 'POST' });
+      const data = await res.json();
+      if (data.success) {
+        showPrintResult(el, data, tr('test_sent'));
+        refreshPrinterDiag();
+      } else {
+        el.className = 'error';
+        el.textContent = data.error;
+      }
+    }
+
+    let watchTimer = null;
+
+    function formatWatchEvent(ev) {
+      const prof = ev.profile || {};
+      const stock = prof.display_name || prof.stock_name || prof.form_name || '?';
+      const jdm = ev.job_devmode || {};
+      const lines = [
+        `[${ev.time}] #${ev.job_id} · ${ev.document}`,
+        `  tip=${ev.datatype} · ${ev.size_bytes} bayt · stok=${stock}`,
+      ];
+      if (jdm.form_name) {
+        lines.push(
+          `  DEVMODE: ${jdm.form_name} · ${jdm.paper_width_mm}x${jdm.paper_length_mm} mm · ` +
+          `${jdm.orientation} · ${jdm.dpi} DPI · kopya=${jdm.copies}`
+        );
+      }
+      lines.push(`  durum: ${(ev.job_status_flags || []).join(', ') || '?'}`);
+      return lines.join('\n');
+    }
+
+    async function startPrintWatch() {
+      const el = document.getElementById('result');
+      const logEl = document.getElementById('watch-log');
+      if (watchTimer) clearInterval(watchTimer);
+
+      const res = await fetch('/api/printer/watch/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          printer_name: document.getElementById('printer_name').value,
+          seconds: 120,
+        }),
+      });
+      const data = await res.json();
+      if (!data.success) {
+        el.className = 'error';
+        el.textContent = data.error || tr('watch_failed');
+        return;
+      }
+
+      el.className = 'success';
+      el.textContent = data.message;
+      logEl.style.display = 'block';
+      logEl.textContent = tr('watch_hint') + '\n';
+
+      watchTimer = setInterval(async () => {
+        const poll = await fetch('/api/printer/watch/poll');
+        const state = await poll.json();
+        if ((state.events || []).length) {
+          logEl.textContent = state.events.map(formatWatchEvent).join('\n\n');
+        }
+        if (!state.active) {
+          clearInterval(watchTimer);
+          watchTimer = null;
+          el.textContent = state.events?.length
+            ? tr('watch_done_jobs', { n: String(state.events.length) })
+            : tr('watch_done_none');
+          refreshPrinterDiag();
+        }
+      }, 500);
+    }
+
+    async function savePrinterConfig() {
+      const res = await fetch('/api/printer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          printer_name: document.getElementById('printer_name').value,
+          send_mode: document.getElementById('send_mode').value,
+          network_enabled: document.getElementById('network_enabled').checked,
+          network_host: document.getElementById('network_host').value,
+          network_port: parseInt(document.getElementById('network_port').value || '9100', 10),
+        }),
+      });
+      const data = await res.json();
+      const el = document.getElementById('result');
+      el.className = data.success ? 'success' : 'error';
+      el.textContent = data.success ? tr('printer_saved') : (data.error || tr('generic_error'));
+    }
+
+    updatePreviewBoxSize();
+    checkServerHealth().then(() => { refreshNameHint(); updatePreview(); });
+    loadPrinterProfile();
+    refreshPrinterDiag();
+  </script>
+</body>
+</html>
