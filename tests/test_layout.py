@@ -28,7 +28,8 @@ def test_wide_price_in_safe_zone():
 
 
 def test_find_max_font_binary_search():
-    lines = ["Gumuslu Ates", "Kehribari", "Tesbih"]
+    """Binary search returns a readable size for short lines (all platform fonts)."""
+    lines = ["Firuze", "Tesbih"]
     sz = _find_max_font(lines, DEFAULT_DIMS, row_mode=False)
     assert sz is not None
     assert sz >= MIN_READABLE

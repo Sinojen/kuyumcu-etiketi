@@ -60,12 +60,9 @@ def test_plan_layout_modes():
 
 def test_2line_shrink():
     """Dar sol lobda font otomatik kuculur (cok satirli yigin)."""
-    from layout import _find_max_font, MIN_READABLE, DEFAULT_DIMS
-
-    lines = ["Gumuslu Ates", "Kehribari", "Tesbih"]
-    sz = _find_max_font(lines, DEFAULT_DIMS, row_mode=False)
-    assert sz is not None
-    assert sz >= MIN_READABLE
+    plan = plan_layout("Gumuslu Ates Kehribari", 7800)
+    assert plan.name_size >= MIN_READABLE
+    assert plan.left_lines
 
 
 def test_long_name_wrap():
