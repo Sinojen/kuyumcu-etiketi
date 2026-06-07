@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 from fonts import (
     font_ascent,
@@ -45,6 +46,11 @@ FONT_ASCENT_PRICE = font_ascent(FONT_PRICE)
 
 
 def _text_width(text: str, size: float) -> float:
+    return _text_width_cached(text, round(size, 1))
+
+
+@lru_cache(maxsize=1024)
+def _text_width_cached(text: str, size: float) -> float:
     return max(string_width(text, size), raster_string_width(text, size))
 
 
@@ -138,23 +144,35 @@ def _find_max_font(lines: list[str], dims: LabelDims, *, row_mode: bool = False)
     line_count = len(lines)
     vert_cap = FONT_SMALL if row_mode else _fit_stacked_size(FONT_SMALL, line_count, dims.page_h)
     hi = min(FONT_SMALL, vert_cap)
+    steps: list[float] = []
     s = hi
     while s >= MIN_READABLE - 0.01:
-        if not _lines_fit_width(lines, s, dims):
-            s -= FONT_STEP
-            continue
-        if row_mode:
-            if _row_fits(s, dims):
-                return round(s, 1)
-        elif _stack_fits(s, line_count, dims):
-            return round(s, 1)
+        steps.append(round(s, 1))
         s -= FONT_STEP
-    if _lines_fit_width(lines, MIN_READABLE, dims):
-        if row_mode and _row_fits(MIN_READABLE, dims):
-            return MIN_READABLE
-        if not row_mode:
-            return MIN_READABLE
-    return None
+
+    def _fits(size: float) -> bool:
+        if not _lines_fit_width(lines, size, dims):
+            return False
+        if row_mode:
+            return _row_fits(size, dims)
+        return _stack_fits(size, line_count, dims)
+
+    lo, hi_idx = 0, len(steps) - 1
+    best: float | None = None
+    while lo <= hi_idx:
+        mid = (lo + hi_idx) // 2
+        if _fits(steps[mid]):
+            best = steps[mid]
+            lo = mid + 1
+        else:
+            hi_idx = mid - 1
+    if best is None and _lines_fit_width(lines, MIN_READABLE, dims):
+        if row_mode:
+            if _row_fits(MIN_READABLE, dims):
+                best = MIN_READABLE
+        else:
+            best = MIN_READABLE
+    return best
 
 
 def _wrap_name_words(name: str, max_lines: int, size: float, dims: LabelDims) -> list[str] | None:

@@ -306,11 +306,24 @@ def validate_composed_name(processing_id: str, stone: str) -> NameValidation:
     return NameValidation(True, composed, canonical=composed)
 
 
+_ABBREV_TO_PROCESSING: tuple[tuple[str, str], ...] = (
+    (r"^B\.\s+", "buyuk"),
+    (r"^G\.\s+", "gumus_puskullu"),
+    (r"^F\.\s+", "fasetli"),
+)
+
+
 def parse_label_name(name: str) -> tuple[str, str] | None:
     """Birleşik adı (processing_id, stone) olarak ayır."""
     cleaned = normalize_name(name)
     if not cleaned:
         return None
+    for pattern, proc_id in _ABBREV_TO_PROCESSING:
+        m = re.match(pattern, cleaned, re.IGNORECASE)
+        if m:
+            rest = cleaned[m.end() :].strip()
+            if rest:
+                return proc_id, rest
     ordered = sorted(
         (p for p in PROCESSING_OPTIONS if p["id"] != "none"),
         key=lambda p: len(p["prefix"]),
@@ -385,6 +398,10 @@ def validate_product_name(name: str, *, min_chars_for_suggest: int = 2) -> NameV
         composed = validate_composed_name(proc_id, stone)
         if composed.valid:
             return composed
+        hit = _lookup_canonical(cleaned)
+        if hit:
+            return NameValidation(True, cleaned, canonical=hit)
+        return composed
 
     hit = _lookup_canonical(cleaned)
     if hit:

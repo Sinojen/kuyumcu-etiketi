@@ -8,11 +8,12 @@ Argox HEX formatı ham bayt değil — her raster baytı PPLA_HEX_MAP ile kodlan
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageOps
 
-from fonts import font_path
+from fonts import pil_font
 from config import DEFAULT_LABEL_H_MM
 from label_dims import DEFAULT_DIMS, LabelDims
 from layout import (
@@ -20,7 +21,6 @@ from layout import (
     LayoutPlan,
     left_zone_x,
     plan_layout,
-    price_zone_center_x,
     _text_width,
 )
 
@@ -123,17 +123,17 @@ def _ensure_raster_safe_margins(img: Image.Image, img_h: int) -> Image.Image:
         canvas.paste(img, (0, shift_y))
         img = canvas
         overflow["after"] = _ink_bounds(img)
-        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-        (OUTPUT_DIR / "_raster_overflow.json").write_text(
-            json.dumps(overflow, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
+        if os.environ.get("DEBUG") == "1":
+            OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+            (OUTPUT_DIR / "_raster_overflow.json").write_text(
+                json.dumps(overflow, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
 
     return img
 
 
-def _font(size_pt: float) -> ImageFont.FreeTypeFont:
-    path = font_path() or "arial.ttf"
-    return ImageFont.truetype(path, max(1, round(size_pt * SCALE)))
+def _font(size_pt: float):
+    return pil_font(round(size_pt, 1))
 
 
 def _y_px(baseline_pt: float, img_h: int) -> float:
@@ -147,8 +147,8 @@ def render_label_image(plan: LayoutPlan) -> Image.Image:
     draw = ImageDraw.Draw(img)
 
     min_x = LEFT_X * SCALE
-    max_name_right = (dims.left_zone_w - 0.5) * SCALE
-    price_cx = price_zone_center_x(dims) * SCALE
+    max_name_right = (dims.left_zone_safe_w - 0.5) * SCALE
+    price_x = (plan.price_x if plan.price_x is not None else LEFT_X) * SCALE
 
     for line, y in zip(plan.left_lines, plan.y_lines):
         if plan.name_centered:
@@ -160,11 +160,11 @@ def render_label_image(plan: LayoutPlan) -> Image.Image:
             x = max(min_x, max_name_right - line_w)
         draw.text((x, _y_px(y, img_h)), line, font=_font(plan.name_size), fill=0, anchor="ls")
     draw.text(
-        (price_cx, _y_px(plan.y_price, img_h)),
+        (price_x, _y_px(plan.y_price, img_h)),
         plan.price_text,
         font=_font(plan.price_size),
         fill=0,
-        anchor="ms",
+        anchor="ls",
     )
     return _ensure_raster_safe_margins(img, img_h)
 

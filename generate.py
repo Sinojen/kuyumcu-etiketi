@@ -20,7 +20,6 @@ from layout import (
     LayoutPlan,
     left_zone_x,
     plan_layout,
-    price_zone_center_x,
     _clean_name,
 )
 from printer_send import load_config
@@ -83,13 +82,15 @@ def generate_label(
             x = left_zone_x(line, plan.name_size, dims) if plan.name_centered else (plan.name_x or LEFT_X)
             c.drawString(x, y, line)
         c.setFont(FONT, plan.price_size)
-        c.drawCentredString(price_zone_center_x(dims), plan.y_price, plan.price_text)
+        price_x = plan.price_x if plan.price_x is not None else LEFT_X
+        c.drawString(price_x, plan.y_price, plan.price_text)
     else:
         c.setFont(FONT, plan.name_size)
         for line, y in zip(plan.left_lines, plan.y_lines):
             c.drawString(left_zone_x(line, plan.name_size, dims), y, line)
         c.setFont(FONT, plan.price_size)
-        c.drawCentredString(price_zone_center_x(dims), plan.y_price, plan.price_text)
+        price_x = plan.price_x if plan.price_x is not None else LEFT_X
+        c.drawString(price_x, plan.y_price, plan.price_text)
 
     c.showPage()
     c.save()

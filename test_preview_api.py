@@ -208,14 +208,16 @@ def test_preview_gumus_puskullu_inci():
     assert data["left_lines"][0] == "Gümüş"
 
 
-def test_generate_keeps_typed_name():
-    """Doğrulama geçer ama layout kullanıcının yazdığı metinle üretilir."""
+def test_generate_uses_canonical_name():
+    """Doğrulama geçince layout canonical isimle üretilir."""
     client = app.test_client()
-    r = client.post("/generate", json={"name": "Gümüş Püsküllü İnci", "price": "3300"})
+    r = client.post("/generate", json={"name": "Gumuslu Puskullu Inci", "price": "3300"})
     assert r.status_code == 200, r.get_data(as_text=True)
     data = r.get_json()
     assert data["success"]
-    assert data["lines"][0] == "Gümüş"
+    joined = " ".join(data["lines"])
+    assert "3300" in joined
+    assert "G. Püsküllü" in joined or "Gümüş Püsküllü" in joined
 
 
 def test_generate_rejects_unknown_name():
@@ -302,7 +304,7 @@ if __name__ == "__main__":
     test_preview_compose_kaplangozu()
     test_generate_compose_kaplangozu()
     test_preview_gumus_puskullu_inci()
-    test_generate_keeps_typed_name()
+    test_generate_uses_canonical_name()
     test_generate_rejects_unknown_name()
     test_preview_api()
     print("OK — tüm önizleme testleri geçti")

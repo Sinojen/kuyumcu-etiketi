@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 from pathlib import Path
 
 from reportlab.pdfbase import pdfmetrics
@@ -20,6 +21,7 @@ _CANDIDATES = [
 ]
 
 _registered = False
+_SCALE = 203 / 72.0
 
 
 def register_font() -> str:
@@ -48,47 +50,6 @@ def font_descent(size: float) -> float:
     return abs(pdfmetrics.getDescent(get_font()) / 1000.0 * size)
 
 
-def _pil_font(size_pt: float):
-    from PIL import ImageFont
-
-    path = font_path()
-    if path is None:
-        raise OSError("No TTF font found for raster rendering")
-    scale = 203 / 72.0
-    return ImageFont.truetype(path, max(1, round(size_pt * scale)))
-
-
-def pil_font_ascent(size: float) -> float:
-    """PIL font ascent (pt) — raster/GDI gercek olcum."""
-    try:
-        font = _pil_font(size)
-        bbox = font.getbbox("Ag")
-        if bbox:
-            return float(-bbox[1]) / (203 / 72.0)
-    except OSError:
-        pass
-    return font_ascent(size)
-
-
-def pil_font_descent(size: float) -> float:
-    try:
-        font = _pil_font(size)
-        bbox = font.getbbox("Ag")
-        if bbox:
-            return float(bbox[3]) / (203 / 72.0)
-    except OSError:
-        pass
-    return font_descent(size)
-
-
-def line_visual_height(size: float) -> float:
-    """ReportLab ve PIL olcumlerinin buyugu — dikey tasma onleme."""
-    return max(
-        font_ascent(size) + font_descent(size),
-        pil_font_ascent(size) + pil_font_descent(size),
-    )
-
-
 def font_path() -> str | None:
     """Kayıtlı TTF dosya yolu (raster çizimi için)."""
     register_font()
@@ -98,15 +59,54 @@ def font_path() -> str | None:
     return None
 
 
+@lru_cache(maxsize=64)
+def pil_font(size_pt: float):
+    """Cached PIL font for raster rendering."""
+    from PIL import ImageFont
+
+    path = font_path()
+    if path is None:
+        raise OSError("No TTF font found for raster rendering")
+    return ImageFont.truetype(path, max(1, round(size_pt * _SCALE)))
+
+
+def _pil_metrics(size: float) -> tuple[float, float]:
+    try:
+        font = pil_font(round(size, 1))
+        bbox = font.getbbox("Ag")
+        if bbox:
+            asc = float(-bbox[1]) / _SCALE
+            desc = float(bbox[3]) / _SCALE
+            return asc, desc
+    except OSError:
+        pass
+    return font_ascent(size), font_descent(size)
+
+
+def pil_font_ascent(size: float) -> float:
+    """PIL font ascent (pt) — raster/GDI gercek olcum."""
+    return _pil_metrics(size)[0]
+
+
+def pil_font_descent(size: float) -> float:
+    return _pil_metrics(size)[1]
+
+
+def line_visual_height(size: float) -> float:
+    """ReportLab ve PIL olcumlerinin buyugu — dikey tasma onleme."""
+    asc, desc = _pil_metrics(size)
+    return max(font_ascent(size) + font_descent(size), asc + desc)
+
+
 def string_width(text: str, size: float) -> float:
     return pdfmetrics.stringWidth(text, get_font(), size)
 
 
+@lru_cache(maxsize=512)
 def raster_string_width(text: str, size_pt: float) -> float:
     """PIL/Arial ile genislik (pt) — GDI baskida gercek olcum."""
     try:
-        font = _pil_font(size_pt)
-        scale = 203 / 72.0
-        return float(font.getlength(text)) / scale
+        font = pil_font(round(size_pt, 1))
+        return float(font.getlength(text)) / _SCALE
     except OSError:
         return string_width(text, size_pt)

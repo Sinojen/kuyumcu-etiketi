@@ -30,13 +30,24 @@ class CurrencyConfig:
     def parse_amount(self, raw: str) -> int:
         """Extract integer amount from user input (strips currency symbol)."""
         s = raw.strip()
+        if not s or s.startswith("-"):
+            raise ValueError("invalid_price")
         sym = self.symbol.strip()
         if sym and sym in s:
             s = s.replace(sym, " ")
-        s = re.sub(r"[^\d]", "", s)
-        if not s:
+        normalized = s.replace(",", ".")
+        if re.search(r"-\s*\d", normalized):
             raise ValueError("invalid_price")
-        return int(s)
+        if "." in normalized:
+            whole = re.sub(r"[^\d]", "", normalized.split(".")[0])
+        else:
+            whole = re.sub(r"[^\d]", "", normalized)
+        if not whole:
+            raise ValueError("invalid_price")
+        amount = int(whole)
+        if amount <= 0 or amount > 999_999:
+            raise ValueError("invalid_price")
+        return amount
 
 
 def normalize_currency(symbol: str | None, position: str | None) -> CurrencyConfig:

@@ -64,7 +64,11 @@ class LabelService:
 
     def generate_pdf(self, name: str, price: int, processing: str | None, stone: str) -> tuple[Path, LayoutPlan, list[str]]:
         if processing is not None and stone:
-            name = self.naming.compose(str(processing), stone)
+            check = self.naming.validate_composed(str(processing), stone)
+            name = check.canonical or self.naming.compose(str(processing), stone)
+        else:
+            check = self.naming.validate_name(name)
+            name = check.canonical or name
 
         dims = self.current_dims()
         currency = self.current_currency()

@@ -6,7 +6,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, urlparse
 
 from flask import Flask, g, jsonify, redirect, render_template, request, send_file, abort
 
@@ -80,10 +80,25 @@ def create_app() -> Flask:
             return None
         return jsonify(_localized_validation(v)), 400
 
+    def _safe_redirect_target() -> str:
+        ref = request.referrer
+        if ref:
+            ref_parsed = urlparse(ref)
+            host_parsed = urlparse(request.host_url)
+            if not ref_parsed.netloc or ref_parsed.netloc == host_parsed.netloc:
+                return ref
+        return "/"
+
+    def _parse_price(raw) -> int:
+        amount = settings_service.get_currency().parse_amount(str(raw))
+        if amount <= 0:
+            raise ValueError("invalid_price")
+        return amount
+
     @app.route("/set-locale/<locale>")
     def set_locale(locale: str):
         loc = normalize_locale(locale)
-        resp = redirect(request.referrer or "/")
+        resp = redirect(_safe_redirect_target())
         resp.set_cookie("locale", loc, max_age=60 * 60 * 24 * 365)
         return resp
 
@@ -205,6 +220,8 @@ def create_app() -> Flask:
         currency = settings_service.get_currency()
         try:
             price_int = currency.parse_amount(str(price))
+            if price_int <= 0:
+                raise ValueError("invalid_price")
         except ValueError:
             return jsonify({"error": _t("err_invalid_price")}), 400
         try:
@@ -229,9 +246,6 @@ def create_app() -> Flask:
             "label_width_mm": result.dims.width_mm,
             "label_height_mm": result.dims.height_mm,
         })
-
-    def _parse_price(raw) -> int:
-        return settings_service.get_currency().parse_amount(str(raw))
 
     @app.route("/generate", methods=["POST"])
     def generate():
@@ -301,7 +315,10 @@ def create_app() -> Flask:
         if "network_host" in data:
             net["host"] = data["network_host"].strip()
         if "network_port" in data:
-            net["port"] = int(data["network_port"])
+            try:
+                net["port"] = int(data["network_port"])
+            except (TypeError, ValueError):
+                return jsonify({"error": _t("err_invalid_price")}), 400
         settings_service.save_printer_config(cfg)
         return jsonify({"success": True, "config": cfg})
 
@@ -338,7 +355,11 @@ def create_app() -> Flask:
         data = request.get_json() or {}
         cfg = settings_service.get_printer_config()
         printer = data.get("printer_name") or cfg.get("printer_name")
-        seconds = max(10, min(600, int(data.get("seconds", 120))))
+        seconds_raw = data.get("seconds", 120)
+        try:
+            seconds = max(10, min(600, int(seconds_raw)))
+        except (TypeError, ValueError):
+            return jsonify({"error": _t("err_invalid_price")}), 400
         start_watch(printer, seconds)
         return jsonify({"success": True, "active": True, "seconds": seconds})
 
@@ -362,6 +383,8 @@ def create_app() -> Flask:
     def output_file(filename):
         if ".." in filename.replace("\\", "/"):
             abort(400)
+        if Path(filename).suffix.lower() not in {".pdf", ".png"}:
+            abort(404)
         path = OUTPUT_DIR / filename
         if not path.exists() or not path.is_file():
             abort(404)

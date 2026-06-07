@@ -15,8 +15,10 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt -r requirements-dev.txt
       - name: Prepare test data
         run: cp products.sample.json products.json
-      - name: Run tests
+      - name: Run pytest
+        run: pytest tests/ -q
+      - name: Run legacy smoke tests
         run: python test_preview_api.py
