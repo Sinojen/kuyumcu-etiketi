@@ -6,7 +6,13 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
+_ROOT = Path(__file__).parent
+_products = _ROOT / "products.json"
+_sample = _ROOT / "products.sample.json"
+if not _products.is_file() and _sample.is_file():
+    _products.write_bytes(_sample.read_bytes())
+
+sys.path.insert(0, str(_ROOT))
 
 from app import app
 from labelapp.services.label_service import LabelService

@@ -3,6 +3,7 @@ flask>=3.0
 pdfplumber>=0.10
 pypdf>=4.0
 pillow>=10.0
+numpy>=1.26
 pyusb>=1.2
 pywin32>=306; sys_platform == "win32"
 libusb>=1.0; sys_platform == "win32"

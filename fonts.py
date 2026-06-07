@@ -13,6 +13,10 @@ _CANDIDATES = [
     Path(r"C:\Windows\Fonts\arialbd.ttf"),
     Path(r"C:\Windows\Fonts\segoeuib.ttf"),
     Path(r"C:\Windows\Fonts\calibrib.ttf"),
+    Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf"),
+    Path("/Library/Fonts/Arial Bold.ttf"),
+    Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+    Path("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
 ]
 
 _registered = False
@@ -47,7 +51,9 @@ def font_descent(size: float) -> float:
 def _pil_font(size_pt: float):
     from PIL import ImageFont
 
-    path = font_path() or "arial.ttf"
+    path = font_path()
+    if path is None:
+        raise OSError("No TTF font found for raster rendering")
     scale = 203 / 72.0
     return ImageFont.truetype(path, max(1, round(size_pt * scale)))
 
@@ -98,9 +104,9 @@ def string_width(text: str, size: float) -> float:
 
 def raster_string_width(text: str, size_pt: float) -> float:
     """PIL/Arial ile genislik (pt) — GDI baskida gercek olcum."""
-    from PIL import ImageFont
-
-    path = font_path() or "arial.ttf"
-    scale = 203 / 72.0
-    font = ImageFont.truetype(path, max(1, round(size_pt * scale)))
-    return float(font.getlength(text)) / scale
+    try:
+        font = _pil_font(size_pt)
+        scale = 203 / 72.0
+        return float(font.getlength(text)) / scale
+    except OSError:
+        return string_width(text, size_pt)

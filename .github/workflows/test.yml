@@ -16,5 +16,7 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Prepare test data
+        run: cp products.sample.json products.json
       - name: Run tests
         run: python test_preview_api.py
